@@ -1,0 +1,24 @@
+{
+  "name": "simple-todo-app",
+  "version": "1.0.0",
+  "description": "Simple Todo App with plain HTML/CSS/JS",
+  "main": "logic.js",
+  "scripts": {
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/*.test.js"
+    ]
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "keywords": [
+    "todo",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}

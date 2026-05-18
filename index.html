@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Todo App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px;
+    }
+
+    .container {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 24px 20px 20px;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .count {
+      font-size: 0.9rem;
+      opacity: 0.85;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-area input:focus {
+      border-color: #667eea;
+    }
+
+    .input-area button {
+      padding: 10px 18px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .input-area button:hover { background: #5a6fd6; }
+    .input-area button:active { transform: scale(0.97); }
+
+    .todo-list {
+      list-style: none;
+      padding: 8px 0;
+      min-height: 60px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: #aaa;
+      font-size: 0.95rem;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f5f5f5;
+      transition: background 0.15s;
+    }
+
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item:hover { background: #fafafa; }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    .todo-checkbox {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #667eea;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 1rem;
+      color: #333;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .delete-btn {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #e74c3c;
+      background: #fdecea;
+    }
+
+    .footer {
+      padding: 12px 16px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .clear-btn {
+      background: none;
+      border: 1px solid #ddd;
+      color: #999;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .clear-btn:hover {
+      border-color: #e74c3c;
+      color: #e74c3c;
+      background: #fdecea;
+    }
+
+    @media (max-width: 375px) {
+      .header h1 { font-size: 1.3rem; }
+      .input-area input { font-size: 0.95rem; }
+      .input-area button { padding: 10px 12px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>My Todos</h1>
+      <div class="count" id="count">0 items remaining</div>
+    </div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="todo-input"
+        placeholder="What needs to be done?"
+        maxlength="200"
+        aria-label="New todo text"
+      />
+      <button id="add-btn" aria-label="Add todo">Add</button>
+    </div>
+
+    <ul class="todo-list" id="todo-list" aria-label="Todo list"></ul>
+
+    <div class="footer">
+      <button class="clear-btn" id="clear-btn">Clear completed</button>
+    </div>
+  </div>
+
+  <script>
+    // Inline shim so logic functions are available without a module bundler
+    // All business logic mirrors logic.js but runs in the browser directly.
+
+    /* ---- Business Logic (mirrors logic.js) ---- */
+    function createTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return null;
+      return { id: Date.now().toString(), text: trimmed, completed: false };
+    }
+
+    function addTodo(todos, text) {
+      const todo = createTodo(text);
+      if (!todo) return todos;
+      return [...todos, todo];
+    }
+
+    function toggleTodo(todos, id) {
+      return todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+    }
+
+    function deleteTodo(todos, id) {
+      return todos.filter(t => t.id !== id);
+    }
+
+    function countRemaining(todos) {
+      return todos.filter(t => !t.completed).length;
+    }
+
+    function clearCompleted(todos) {
+      return todos.filter(t => !t.completed);
+    }
+
+    function saveTodos(todos) {
+      try { localStorage.setItem('todos', JSON.stringify(todos)); } catch (e) {}
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem('todos');
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    /* ---- End Business Logic ---- */
+
+    /* ---- App State & DOM ---- */
+    let todos = loadTodos();
+
+    const input    = document.getElementById('todo-input');
+    const addBtn   = document.getElementById('add-btn');
+    const listEl   = document.getElementById('todo-list');
+    const countEl  = document.getElementById('count');
+    const clearBtn = document.getElementById('clear-btn');
+
+    function render() {
+      listEl.innerHTML = '';
+
+      if (todos.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-state';
+        empty.textContent = 'No todos yet — add one above!';
+        listEl.appendChild(empty);
+      } else {
+        todos.forEach(todo => {
+          const li = document.createElement('li');
+          li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+          li.dataset.id = todo.id;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'todo-checkbox';
+          cb.checked = todo.completed;
+          cb.setAttribute('aria-label', 'Mark complete');
+          cb.addEventListener('change', () => handleToggle(todo.id));
+
+          const span = document.createElement('span');
+          span.className = 'todo-text';
+          span.textContent = todo.text;
+
+          const del = document.createElement('button');
+          del.className = 'delete-btn';
+          del.textContent = '\u2715';
+          del.setAttribute('aria-label', 'Delete todo');
+          del.addEventListener('click', () => handleDelete(todo.id));
+
+          li.appendChild(cb);
+          li.appendChild(span);
+          li.appendChild(del);
+          listEl.appendChild(li);
+        });
+      }
+
+      const remaining = countRemaining(todos);
+      countEl.textContent = remaining === 1 ? '1 item remaining' : remaining + ' items remaining';
+      saveTodos(todos);
+    }
+
+    function handleAdd() {
+      const text = input.value;
+      const next = addTodo(todos, text);
+      if (next.length === todos.length) return; // nothing added (empty input)
+      todos = next;
+      input.value = '';
+      input.focus();
+      render();
+    }
+
+    function handleToggle(id) {
+      todos = toggleTodo(todos, id);
+      render();
+    }
+
+    function handleDelete(id) {
+      todos = deleteTodo(todos, id);
+      render();
+    }
+
+    function handleClearCompleted() {
+      todos = clearCompleted(todos);
+      render();
+    }
+
+    addBtn.addEventListener('click', handleAdd);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd(); });
+    clearBtn.addEventListener('click', handleClearCompleted);
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+Issue: SCRUM-5
+Passed: True
+Attempts: 1
+
+PASS ./logic.test.js
+  createTodo
+    ✓ returns an object with id, text, and completed=false (4 ms)
+    ✓ trims leading/trailing whitespace from text (1 ms)
+    ✓ returns null for empty string
+    ✓ returns null for whitespace-only string
+    ✓ returns null for undefined input
+    ✓ generates a string id when no id override provided (1 ms)
+  addTodo
+    ✓ adds a new todo to an empty list (1 ms)
+    ✓ appends a todo to an existing list (1 ms)
+    ✓ does NOT mutate the original array
+    ✓ returns the same array reference when text is empty
+    ✓ returns the same array reference when text is whitespace (1 ms)
+  toggleTodo
+    ✓ marks an incomplete todo as completed
+    ✓ marks a completed todo as incomplete (1 ms)
+    ✓ only toggles the targeted todo
+    ✓ does NOT mutate the original array (1 ms)
+    ✓ returns list unchanged when id not found
+  deleteTodo
+    ✓ removes the todo with the given id (1 ms)
+    ✓ returns empty array when last todo is deleted
+    ✓ does NOT mutate the original array (1 ms)
+    ✓ returns the same items when id not found
+  countRemaining
+    ✓ returns 0 for an empty list (1 ms)
+    ✓ counts only incomplete todos
+    ✓ returns 0 when all todos are completed
+    ✓ returns total count when none are completed (1 ms)
+  clearCompleted
+    ✓ removes completed todos and keeps incomplete ones
+    ✓ returns empty array when all are completed (1 ms)
+    ✓ returns the same items when none are completed
+    ✓ does NOT mutate the original array
+  serializeTodos
+    ✓ serializes an array of todos to a JSON string (1 ms)
+    ✓ serializes an empty array
+  deserializeTodos
+    ✓ parses a valid JSON string back to an array (1 ms)
+    ✓ returns empty array for null
+    ✓ returns empty array for undefined
+    ✓ returns empty array for invalid JSON
+    ✓ returns empty array when JSON is not an array (1 ms)
+    ✓ round-trips correctly with serializeTodos
+
+Test Suites: 1 passed, 1 total
+Tests:       36 passed, 36 total
+Snapshots:   0 total
+Time:        0.555 s, estimated 1 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
