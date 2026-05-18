@@ -1,0 +1,53 @@
+Issue: SCRUM-5
+Passed: True
+Attempts: 1
+
+PASS ./logic.test.js
+  generateId
+    ✓ returns a non-empty string (6 ms)
+    ✓ returns unique values on successive calls (2 ms)
+  createTodo
+    ✓ creates a todo with trimmed text and completed=false (2 ms)
+    ✓ returns null for empty string
+    ✓ returns null for whitespace-only string (1 ms)
+    ✓ returns null for undefined / null input (1 ms)
+    ✓ each call produces a unique id (1 ms)
+  addTodo
+    ✓ appends a new todo to an empty list (2 ms)
+    ✓ appends a new todo to an existing list (1 ms)
+    ✓ returns original array unchanged when text is blank (1 ms)
+    ✓ does not mutate the original array (1 ms)
+  toggleTodo
+    ✓ marks an incomplete todo as completed (1 ms)
+    ✓ marks a completed todo as incomplete
+    ✓ does not affect other todos
+    ✓ returns list unchanged when id does not exist
+    ✓ does not mutate the original array
+  deleteTodo
+    ✓ removes the todo with the matching id (1 ms)
+    ✓ preserves the order of remaining todos (1 ms)
+    ✓ returns an empty array when the only item is deleted
+    ✓ returns list unchanged when id does not exist
+    ✓ does not mutate the original array
+  countRemaining
+    ✓ returns 0 for an empty list
+    ✓ counts all items when none are completed (1 ms)
+    ✓ returns 0 when all items are completed
+    ✓ counts only incomplete items
+  serializeTodos
+    ✓ produces a valid JSON string (1 ms)
+    ✓ serialises an empty array
+  deserializeTodos
+    ✓ round-trips todos through serialize/deserialize
+    ✓ returns empty array for null input (1 ms)
+    ✓ returns empty array for undefined input
+    ✓ returns empty array for invalid JSON (2 ms)
+    ✓ returns empty array when parsed value is not an array
+    ✓ returns empty array for an empty string (1 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       33 passed, 33 total
+Snapshots:   0 total
+Time:        0.886 s
+Ran all test suites.
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?

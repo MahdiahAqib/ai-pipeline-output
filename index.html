@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Todo App</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1a1a2e;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-row input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 2px solid #dde1e7;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    .input-row input:focus {
+      border-color: #4f46e5;
+    }
+
+    .input-row button {
+      padding: 0.75rem 1.25rem;
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .input-row button:hover {
+      background: #4338ca;
+    }
+
+    .input-row button:active {
+      background: #3730a3;
+    }
+
+    .status-bar {
+      font-size: 0.875rem;
+      color: #6b7280;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #fff;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .todo-item.completed {
+      opacity: 0.6;
+      border-color: #d1fae5;
+      background: #f0fdf4;
+    }
+
+    .todo-checkbox {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border: 2px solid #9ca3af;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .todo-item.completed .todo-checkbox {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .todo-checkbox::after {
+      content: '';
+      display: none;
+      width: 5px;
+      height: 9px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    .todo-item.completed .todo-checkbox::after {
+      display: block;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 1rem;
+      color: #111827;
+      word-break: break-word;
+      line-height: 1.4;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: #6b7280;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0.25rem;
+      border-radius: 4px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: #ef4444;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.95rem;
+      padding: 2rem 0;
+    }
+
+    @media (max-width: 375px) {
+      h1 { font-size: 1.6rem; }
+      .input-row input, .input-row button { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>&#9989; Todo List</h1>
+    <div class="input-row">
+      <input type="text" id="todo-input" placeholder="What needs to be done?" aria-label="New todo" maxlength="200" />
+      <button id="add-btn" aria-label="Add todo">Add</button>
+    </div>
+    <div class="status-bar" id="status-bar">0 items remaining</div>
+    <ul class="todo-list" id="todo-list"></ul>
+    <div class="empty-state" id="empty-state">No todos yet. Add one above!</div>
+  </div>
+
+  <script>
+    // Inline business logic (mirrors logic.js for browser use)
+    function generateId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function createTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return null;
+      return { id: generateId(), text: trimmed, completed: false };
+    }
+
+    function addTodo(todos, text) {
+      const todo = createTodo(text);
+      if (!todo) return todos;
+      return [...todos, todo];
+    }
+
+    function toggleTodo(todos, id) {
+      return todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+    }
+
+    function deleteTodo(todos, id) {
+      return todos.filter(t => t.id !== id);
+    }
+
+    function countRemaining(todos) {
+      return todos.filter(t => !t.completed).length;
+    }
+
+    function saveTodos(todos) {
+      try {
+        localStorage.setItem('todos', JSON.stringify(todos));
+      } catch (e) {}
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem('todos');
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // App state
+    let todos = loadTodos();
+
+    // DOM refs
+    const input = document.getElementById('todo-input');
+    const addBtn = document.getElementById('add-btn');
+    const list = document.getElementById('todo-list');
+    const statusBar = document.getElementById('status-bar');
+    const emptyState = document.getElementById('empty-state');
+
+    function render() {
+      list.innerHTML = '';
+      const remaining = countRemaining(todos);
+      statusBar.textContent = remaining === 1 ? '1 item remaining' : `${remaining} items remaining`;
+      emptyState.style.display = todos.length === 0 ? 'block' : 'none';
+
+      todos.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (todo.completed ? ' completed' : '');
+        li.dataset.id = todo.id;
+
+        const checkbox = document.createElement('div');
+        checkbox.className = 'todo-checkbox';
+        checkbox.setAttribute('role', 'checkbox');
+        checkbox.setAttribute('aria-checked', todo.completed ? 'true' : 'false');
+        checkbox.setAttribute('tabindex', '0');
+        checkbox.setAttribute('aria-label', 'Mark as ' + (todo.completed ? 'incomplete' : 'complete'));
+        checkbox.addEventListener('click', () => handleToggle(todo.id));
+        checkbox.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(todo.id); } });
+
+        const span = document.createElement('span');
+        span.className = 'todo-text';
+        span.textContent = todo.text;
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'delete-btn';
+        delBtn.textContent = '\u2715';
+        delBtn.setAttribute('aria-label', 'Delete todo');
+        delBtn.addEventListener('click', () => handleDelete(todo.id));
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    function handleAdd() {
+      const text = input.value;
+      if (!text.trim()) return;
+      todos = addTodo(todos, text);
+      input.value = '';
+      saveTodos(todos);
+      render();
+    }
+
+    function handleToggle(id) {
+      todos = toggleTodo(todos, id);
+      saveTodos(todos);
+      render();
+    }
+
+    function handleDelete(id) {
+      todos = deleteTodo(todos, id);
+      saveTodos(todos);
+      render();
+    }
+
+    addBtn.addEventListener('click', handleAdd);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd(); });
+
+    render();
+  </script>
+</body>
+</html>
